@@ -27,6 +27,10 @@
   .ind.on { background:#2e7d32; border-color:#8f8; color:#fff; }
   button, select { font-size:1em; padding:.4em 1em; background:#223; color:#fff; border:1px solid #889; border-radius:6px; }
   button:hover { background:#334; cursor:pointer; }
+  #play { font-size:1.3em; font-weight:bold; padding:.6em 1.8em; background:#2e7d32; color:#fff; border:2px solid #8fd9a0; border-radius:10px; }
+  #play:hover { background:#388e3c; }
+  #play.playing { background:#b23b3b; border-color:#ee8f8f; }
+  #play.playing:hover { background:#c44a4a; }
   .sync { display:inline-block; margin:.5em 0; cursor:pointer; }
   .sync input { width:1.2em; height:1.2em; vertical-align:middle; }
   #spec { line-height:1.6; }
@@ -50,12 +54,12 @@
 </div>
 <div class="box">
   <div><b>音源1</b>(1秒の前半1/8) <span class="ind" id="ind1">停止</span></div>
-  <div class="row"><label>周波数</label><select id="f1"><option selected>440</option><option>660</option></select> Hz</div>
+  <div class="row"><label>周波数</label><select id="f1"><option>440</option><option selected>660</option></select> Hz</div>
   <div class="row"><label>音量</label><input type="range" id="v1" min="0" max="100" value="50"><span id="v1n">50</span></div>
 </div>
 <div class="box">
   <div><b>音源2</b>(1秒の後半7/8) <span class="ind" id="ind2">停止</span></div>
-  <div class="row"><label>周波数</label><select id="f2"><option selected>440</option><option>660</option></select> Hz</div>
+  <div class="row"><label>周波数</label><select id="f2"><option>440</option><option selected>660</option></select> Hz</div>
   <div class="row"><label>音量</label><input type="range" id="v2" min="0" max="100" value="50"><span id="v2n">50</span></div>
 </div>
 <label class="sync"><input type="checkbox" id="sync"> 音量を同期(オンで連動。オンにした時点で音源2を音源1に合わせる)</label>
@@ -69,7 +73,7 @@
     <tr><th></th><th>音源1</th><th>音源2</th></tr>
     <tr><td>鳴る区間(1秒周期)</td><td>前半 1/8(0.125秒)</td><td>後半 7/8(0.875秒)</td></tr>
     <tr><td>波形</td><td colspan="2">サイン波。位相は1秒の頭を共有</td></tr>
-    <tr><td>周波数</td><td colspan="2">各音源で 440Hz / 660Hz を選択。初期値は両方 440Hz</td></tr>
+    <tr><td>周波数</td><td colspan="2">各音源で 440Hz / 660Hz を選択。初期値は両方 660Hz</td></tr>
     <tr><td>音量</td><td colspan="2">各音源 0〜100。「音量を同期」をオンにすると、どちらを動かしても連動する(オンにした時点で音源2を音源1に合わせる)</td></tr>
   </table>
 
@@ -106,7 +110,7 @@ function build(i) {
   osc.type = 'sine'; osc.frequency.value = +$('f' + (i+1)).value;
   gate.gain.value = 0;
   osc.connect(gate); gate.connect(enable); enable.connect(vol); vol.connect(ctx.destination);
-  osc.start();
+  osc.start(base); // 2つの発振器を同じ時刻で開始し、位相を揃える
   S[i] = { osc, gate, enable, vol };
 }
 function applyAll() {
@@ -145,15 +149,15 @@ function indicator() {
 $('play').onclick = async () => {
   if (!ctx) {
     ctx = new AudioContext(); await ctx.resume();
-    build(0); build(1); applyAll();
     nextT = base = ctx.currentTime + 0.1;
+    build(0); build(1); applyAll();
     schedule(); timer = setInterval(schedule, 200);
-    $('play').textContent = '停止';
+    $('play').textContent = '停止'; $('play').classList.add('playing');
     indicator();
   } else {
     clearInterval(timer); timer = null;
     await ctx.close(); ctx = null; S[0] = S[1] = null;
-    $('play').textContent = '再生開始';
+    $('play').textContent = '再生開始'; $('play').classList.remove('playing');
     for (const n of ['ind1','ind2']) { $(n).className = 'ind'; $(n).textContent = '停止'; }
   }
 };
