@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ロレンツビーム テスト</title>
+<style>
+  body { background:#12161c; color:#f2f4f8; font-family:sans-serif; max-width:640px; margin:2em auto; padding:0 1em; }
+  h1 { font-size:1.3em; }
+  .box { border:1px solid #556; border-radius:8px; padding:1em; margin:1em 0; }
+  input[type=range] { width:100%; }
+  /* スライダー背景: 左=赤(音源1のみ) / 変化域=グラデーション / 中央=緑(連続音) / 右=青(音源2のみ)。つまみ幅55pxぶん補正。つまみは零戦風のSVGをdata URIで埋め込み(単一HTMLのまま) */
+  #val { -webkit-appearance:none; appearance:none; background:transparent; height:44px; margin:.4em 0; }
+  #val::-webkit-slider-runnable-track { height:22px; border-radius:11px; background:var(--zones); }
+  #val::-moz-range-track { height:22px; border-radius:11px; background:var(--zones); }
+  #val::-webkit-slider-thumb { -webkit-appearance:none; width:55px; height:44px; margin-top:-11px; border:none; border-radius:0; background:transparent url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2060%2048'%3E%3Cg%20stroke%3D'%232f3b2f'%20stroke-width%3D'1'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M21%2040%20L39%2040%20Q41%2040%2040.5%2042.5%20L39%2045%20L21%2045%20L19.5%2042.5%20Q19%2040%2021%2040%20Z'%20fill%3D'%23c9d3b8'%2F%3E%3Cpath%20d%3D'M30%2019%20L55%2019%20Q59%2019%2059%2022.5%20Q59%2027%2055%2028%20L30%2031%20L5%2028%20Q1%2027%201%2022.5%20Q1%2019%205%2019%20Z'%20fill%3D'%23c9d3b8'%2F%3E%3Cpath%20d%3D'M30%205%20Q34.5%206%2034.5%2013%20L34%2030%20L32.5%2044%20L30%2046.5%20L27.5%2044%20L26%2030%20L25.5%2013%20Q25.5%206%2030%205%20Z'%20fill%3D'%23e4ead8'%2F%3E%3Cellipse%20cx%3D'30'%20cy%3D'24'%20rx%3D'2.4'%20ry%3D'4.2'%20fill%3D'%237aa8c8'%2F%3E%3C%2Fg%3E%3Crect%20x%3D'20'%20y%3D'1.5'%20width%3D'20'%20height%3D'2.6'%20rx%3D'1.3'%20fill%3D'%23ffffff'%20opacity%3D'0.85'%2F%3E%3Ccircle%20cx%3D'30'%20cy%3D'5'%20r%3D'2.3'%20fill%3D'%23ffffff'%20stroke%3D'%232f3b2f'%20stroke-width%3D'0.8'%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; filter:drop-shadow(0 1px 2px #0008); }
+  #val::-moz-range-thumb { width:55px; height:44px; margin-top:-11px; border:none; border-radius:0; background:transparent url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2060%2048'%3E%3Cg%20stroke%3D'%232f3b2f'%20stroke-width%3D'1'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M21%2040%20L39%2040%20Q41%2040%2040.5%2042.5%20L39%2045%20L21%2045%20L19.5%2042.5%20Q19%2040%2021%2040%20Z'%20fill%3D'%23c9d3b8'%2F%3E%3Cpath%20d%3D'M30%2019%20L55%2019%20Q59%2019%2059%2022.5%20Q59%2027%2055%2028%20L30%2031%20L5%2028%20Q1%2027%201%2022.5%20Q1%2019%205%2019%20Z'%20fill%3D'%23c9d3b8'%2F%3E%3Cpath%20d%3D'M30%205%20Q34.5%206%2034.5%2013%20L34%2030%20L32.5%2044%20L30%2046.5%20L27.5%2044%20L26%2030%20L25.5%2013%20Q25.5%206%2030%205%20Z'%20fill%3D'%23e4ead8'%2F%3E%3Cellipse%20cx%3D'30'%20cy%3D'24'%20rx%3D'2.4'%20ry%3D'4.2'%20fill%3D'%237aa8c8'%2F%3E%3C%2Fg%3E%3Crect%20x%3D'20'%20y%3D'1.5'%20width%3D'20'%20height%3D'2.6'%20rx%3D'1.3'%20fill%3D'%23ffffff'%20opacity%3D'0.85'%2F%3E%3Ccircle%20cx%3D'30'%20cy%3D'5'%20r%3D'2.3'%20fill%3D'%23ffffff'%20stroke%3D'%232f3b2f'%20stroke-width%3D'0.8'%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; filter:drop-shadow(0 1px 2px #0008); }
+  :root { --zones: linear-gradient(to right,
+    #ee8f8f 0, #ee8f8f calc(27.5px + (100% - 55px) * 0.25),
+    #8fd9a0 calc(27.5px + (100% - 55px) * 0.35), #8fd9a0 calc(27.5px + (100% - 55px) * 0.65),
+    #8fb0ee calc(27.5px + (100% - 55px) * 0.75), #8fb0ee 100%); }
+  .legend { position:relative; height:1.3em; font-size:.85em; color:#c8ccd4; }
+  .legend span { position:absolute; transform:translateX(-50%); }
+  .val { font-size:3em; font-weight:bold; text-align:center; }
+  .row { display:flex; align-items:center; gap:.8em; margin:.5em 0; }
+  .row label { min-width:5em; }
+  .ind { display:inline-block; padding:.2em .8em; border-radius:1em; border:2px solid #667; color:#aab; }
+  .ind.on { background:#2e7d32; border-color:#8f8; color:#fff; }
+  button, select { font-size:1em; padding:.4em 1em; background:#223; color:#fff; border:1px solid #889; border-radius:6px; }
+  button:hover { background:#334; cursor:pointer; }
+  .sync { display:inline-block; margin:.5em 0; cursor:pointer; }
+  .sync input { width:1.2em; height:1.2em; vertical-align:middle; }
+  #spec { line-height:1.6; }
+  #spec h2 { font-size:1.2em; margin:0 0 .5em; }
+  #spec h3 { font-size:1em; margin:1.2em 0 .4em; padding-left:.5em; border-left:4px solid #6af; }
+  #spec .lead { background:#1d2733; border-radius:6px; padding:.6em .8em; }
+  #spec table { border-collapse:collapse; width:100%; margin:.3em 0; }
+  #spec th, #spec td { border:1px solid #556; padding:.35em .6em; text-align:left; }
+  #spec th { background:#223; }
+  #spec tr:nth-child(even) td { background:#171d26; }
+</style>
+</head>
+<body>
+<h1>ロレンツビーム テスト</h1>
+<div class="box">
+  <button id="play">再生開始</button>
+  <div class="val" id="num">-50</div>
+  <input type="range" id="val" min="-50" max="50" value="-50">
+  <div class="legend"><span style="left:calc(27.5px + (100% - 55px) * 0)">-50</span><span style="left:calc(27.5px + (100% - 55px) * 0.25)">-25</span><span style="left:calc(27.5px + (100% - 55px) * 0.35)">-15</span><span style="left:calc(27.5px + (100% - 55px) * 0.5)">0</span><span style="left:calc(27.5px + (100% - 55px) * 0.65)">+15</span><span style="left:calc(27.5px + (100% - 55px) * 0.75)">+25</span><span style="left:calc(27.5px + (100% - 55px) * 1)">+50</span></div>
+  <div>音源1: -50〜+15 は100%、+25で0%へ漸減 / 音源2: +50〜-15 は100%、-25で0%へ漸減</div>
+</div>
+<div class="box">
+  <div><b>音源1</b>(1秒の前半1/8) <span class="ind" id="ind1">停止</span></div>
+  <div class="row"><label>周波数</label><select id="f1"><option selected>440</option><option>660</option></select> Hz</div>
+  <div class="row"><label>音量</label><input type="range" id="v1" min="0" max="100" value="50"><span id="v1n">50</span></div>
+</div>
+<div class="box">
+  <div><b>音源2</b>(1秒の後半7/8) <span class="ind" id="ind2">停止</span></div>
+  <div class="row"><label>周波数</label><select id="f2"><option selected>440</option><option>660</option></select> Hz</div>
+  <div class="row"><label>音量</label><input type="range" id="v2" min="0" max="100" value="50"><span id="v2n">50</span></div>
+</div>
+<label class="sync"><input type="checkbox" id="sync"> 音量を同期(オンで連動。オンにした時点で音源2を音源1に合わせる)</label>
+
+<div class="box" id="spec">
+  <h2>仕様</h2>
+  <p class="lead">ロレンツビーム(Lorenz beam)のテスト。2つの信号の切り替わりを聞き分け、等信号(連続音)の帯に乗っているか、どちらにずれているかを音だけで判断する。</p>
+
+  <h3>音源</h3>
+  <table>
+    <tr><th></th><th>音源1</th><th>音源2</th></tr>
+    <tr><td>鳴る区間(1秒周期)</td><td>前半 1/8(0.125秒)</td><td>後半 7/8(0.875秒)</td></tr>
+    <tr><td>波形</td><td colspan="2">サイン波。位相は1秒の頭を共有</td></tr>
+    <tr><td>周波数</td><td colspan="2">各音源で 440Hz / 660Hz を選択。初期値は両方 440Hz</td></tr>
+    <tr><td>音量</td><td colspan="2">各音源 0〜100。「音量を同期」をオンにすると、どちらを動かしても連動する(オンにした時点で音源2を音源1に合わせる)</td></tr>
+  </table>
+
+  <h3>スライダー値と音量比率(-50〜+50、初期値 -50)</h3>
+  <table>
+    <tr><th>値</th><th>背景色</th><th>音源1</th><th>音源2</th><th>聞こえ方</th></tr>
+    <tr><td>-50〜-25</td><td>赤</td><td>100%</td><td>0%</td><td>短い音だけ</td></tr>
+    <tr><td>-25〜-15</td><td>赤→緑</td><td>100%</td><td>0→100%</td><td>長い音が現れ、育つ</td></tr>
+    <tr><td><b>-15〜+15</b></td><td>緑</td><td>100%</td><td>100%</td><td><b>連続音(等信号帯)</b></td></tr>
+    <tr><td>+15〜+25</td><td>緑→青</td><td>100→0%</td><td>100%</td><td>短い音が弱まる</td></tr>
+    <tr><td>+25〜+50</td><td>青</td><td>0%</td><td>100%</td><td>長い音だけ</td></tr>
+  </table>
+  <p>比率の漸減は直線(振幅)。音源ごとの音量スライダーとは別に掛かる。スライダーの背景は上の表と同じ区分をパステル色で示す。</p>
+  <h3>実装</h3>
+  <ul>
+    <li>短点・長点の時間比率は 1:7(1/8 : 7/8)で固定。実機のパターンで、Wikipedia「Lorenz beam」(Elsner &amp; Kramar, 1937 を引用)による。</li>
+    <li>Web Audio API。Oscillator → ゲート → 比率 → 音量 → 出力。</li>
+    <li>ゲートは1秒周期で、AudioContext の時刻で先読み予約。切り替えに5msのランプを入れ、クリック音を避ける。</li>
+    <li>スライダーのつまみは零戦(上面視、機首が上)風のSVGで、CSSにdata URIとして埋め込み。外部ファイルは使わない。</li>
+    <li>インジケータは、スライダー値と1秒内の位置からの計算表示。実際の出力を測った値ではない。</li>
+  </ul>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let ctx = null, timer = null, nextT = 0, base = 0;
+const S = [null, null]; // {osc, gate, enable, vol}
+const PERIOD = 1, RAMP = 0.005;
+const R = 1/8; // 音源1の割合(音源2は残り)。実機のパターン(短点1:長点7)
+const win = () => [[0, R], [R, 1]]; // 各音源の発音区間(秒)
+
+function build(i) {
+  const osc = ctx.createOscillator(), gate = ctx.createGain(),
+        enable = ctx.createGain(), vol = ctx.createGain();
+  osc.type = 'sine'; osc.frequency.value = +$('f' + (i+1)).value;
+  gate.gain.value = 0;
+  osc.connect(gate); gate.connect(enable); enable.connect(vol); vol.connect(ctx.destination);
+  osc.start();
+  S[i] = { osc, gate, enable, vol };
+}
+function applyAll() {
+  const v = +$('val').value;
+  $('num').textContent = (v > 0 ? '+' : '') + v;
+  const on = [v <= 15 ? 1 : v >= 25 ? 0 : (25 - v) / 10, v >= -15 ? 1 : v <= -25 ? 0 : (v + 25) / 10];
+  for (let i = 0; i < 2; i++) {
+    $('v' + (i+1) + 'n').textContent = $('v' + (i+1)).value;
+    if (!S[i]) continue;
+    const t = ctx.currentTime;
+    S[i].vol.gain.setTargetAtTime(+$('v' + (i+1)).value / 100 * 0.5, t, 0.01);
+    S[i].enable.gain.setTargetAtTime(on[i], t, 0.01);
+  }
+}
+function schedule() {
+  while (nextT < ctx.currentTime + 2) {
+    for (let i = 0; i < 2; i++) {
+      const g = S[i].gate.gain, a = nextT + win()[i][0], b = nextT + win()[i][1];
+      g.setValueAtTime(0, Math.max(a - RAMP, ctx.currentTime));
+      g.linearRampToValueAtTime(1, a + RAMP);
+      g.setValueAtTime(1, b - RAMP);
+      g.linearRampToValueAtTime(0, b + RAMP);
+    }
+    nextT += PERIOD;
+  }
+}
+function indicator() {
+  if (!ctx) return;
+  const v = +$('val').value;
+  const p = ((ctx.currentTime - base) % 1 + 1) % 1;
+  const a1 = v < 25 && p < R, a2 = v > -25 && p >= R;
+  $('ind1').className = 'ind' + (a1 ? ' on' : ''); $('ind1').textContent = a1 ? '発音中' : '無音';
+  $('ind2').className = 'ind' + (a2 ? ' on' : ''); $('ind2').textContent = a2 ? '発音中' : '無音';
+  requestAnimationFrame(indicator);
+}
+$('play').onclick = async () => {
+  if (!ctx) {
+    ctx = new AudioContext(); await ctx.resume();
+    build(0); build(1); applyAll();
+    nextT = base = ctx.currentTime + 0.1;
+    schedule(); timer = setInterval(schedule, 200);
+    $('play').textContent = '停止';
+    indicator();
+  } else {
+    clearInterval(timer); timer = null;
+    await ctx.close(); ctx = null; S[0] = S[1] = null;
+    $('play').textContent = '再生開始';
+    for (const n of ['ind1','ind2']) { $(n).className = 'ind'; $(n).textContent = '停止'; }
+  }
+};
+// 周波数変更: 2つの発振器を次の1秒の頭で同時に作り直し、位相(0)を揃える
+['f1','f2'].forEach(id => $(id).addEventListener('input', () => {
+  if (!ctx) return;
+  const at = base + Math.ceil(ctx.currentTime - base + 0.05);
+  for (let i = 0; i < 2; i++) {
+    const old = S[i].osc;
+    old.stop(at);
+    const osc = ctx.createOscillator();
+    osc.type = 'sine'; osc.frequency.value = +$('f' + (i+1)).value;
+    osc.connect(S[i].gate); osc.start(at);
+    S[i].osc = osc;
+  }
+}));
+['val','v1','v2'].forEach(id => $(id).addEventListener('input', applyAll));
+$('sync').addEventListener('change', () => {
+  if ($('sync').checked) { $('v2').value = $('v1').value; applyAll(); }
+});
+['v1','v2'].forEach(id => $(id).addEventListener('input', () => {
+  if ($('sync').checked) { $(id === 'v1' ? 'v2' : 'v1').value = $(id).value; applyAll(); }
+}));
+applyAll();
+</script>
+</body>
+</html>
